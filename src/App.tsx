@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase, loadCloud, saveCloud } from './lib/supabase'
+import { supabase, envStatus, loadCloud, saveCloud } from './lib/supabase'
 import Login from './components/common/Login'
-import { Play, RotateCcw, ChevronLeft, ChevronRight, Trophy, History, Calendar } from 'lucide-react'
+import { Play, RotateCcw, ChevronLeft, ChevronRight, Trophy, History, Calendar, Menu } from 'lucide-react'
 import { byId } from './data/clubs'
 import Crest from './components/common/Crest'
 import { standings } from './engine/standingsEngine'
@@ -58,7 +58,7 @@ function Game({ initialDb, onSave, user, onLogout }: { initialDb: Db; onSave?: (
   const years = Object.keys(db).map(Number).sort((a,b) => b-a)
   const current = years[0]
   const [year, setYear] = useState(current)
-  const [view, setView] = useState<View>('B-grupos')
+  const [view, setView] = useState<View>('B-grupos'); const [open, setOpen] = useState(false)
   const g = db[year]
   const [live, setLive] = useState<Live | null>(null)
   const A = useMemo(() => g.serieA ?? buildA(), [g.serieA]); const [aRound, setARound] = useState(g.serieA?.round ?? 1)
@@ -76,18 +76,19 @@ function Game({ initialDb, onSave, user, onLogout }: { initialDb: Db; onSave?: (
     const was = new Map([...g.matches, ...(g.serieA?.matches ?? [])].map(m => [m.id, m.hg !== undefined]))
     ;[...n.matches, ...(n.serieA?.matches ?? [])].forEach(m => { if (!was.get(m.id) && m.hg !== undefined) goals[m.id] = { h: mins(m.hg), a: mins(m.ag!) } })
     setRound(Math.min(g.round, 5)); setARound(g.serieA?.round ?? 1); setLive({ m: 0, goals, next: n }) }
-  const nav = (v: View, label: string, icon?: JSX.Element) => <a className={view === v ? 'on' : ''} onClick={() => setView(v)}>{icon}{label}</a>
+  const nav = (v: View, label: string, icon?: JSX.Element) => <a className={view === v ? 'on' : ''} onClick={() => { setView(v); setOpen(false) }}>{icon}{label}</a>
   const titles: Record<View,string> = { 'B-grupos':'Série B · Fase de grupos', 'B-semi':'Série B · Semifinais', 'B-final':'Série B · Final', 'A-geral':'Série A · Classificação geral', 'A-ca':'Série A · Conferência A', 'A-cb':'Série A · Conferência B', 'A-cal':'Série A · Calendário', 'A-po':'Série A · Playoffs', 'A-hex':'Série A · Hexagonal', hist:'Histórico de jogos' }
   const label = g.phase === 'B-grupos' ? `Simular rodada ${g.round}/5` : g.phase === 'B-semi' ? `Simular ${g.round === 6 ? 'ida' : 'volta'} · semifinais` : g.phase === 'B-final' ? `Simular ${g.round === 8 ? 'ida' : 'volta'} · final` : `Simular rodada ${g.serieA!.round}/28`
 
   return <div className="app">
-    <aside><h1>BRASILEIRÃO<br/>SIMULATOR</h1>
+    {open && <div className="scrim" onClick={() => setOpen(false)}/>}
+    <aside className={open ? 'open' : ''}><h1>BRASILEIRÃO<br/>SIMULATOR</h1>
       <label className="ano">Temporada<select disabled={!!live} value={year} onChange={e => setYear(Number(e.target.value))}>{years.map(y => <option key={y} value={y}>{y}{y === current ? ' (atual)' : ''}</option>)}</select></label>
       <nav><h6>Série B</h6>{nav('B-grupos','Fase de grupos',<Calendar size={13}/>)}{nav('B-semi','Semifinais',<Trophy size={13}/>)}{nav('B-final','Final',<Trophy size={13}/>)}
         <h6>Série A</h6>{nav('A-geral','Classificação geral')}{nav('A-ca','Conferência A')}{nav('A-cb','Conferência B')}{nav('A-cal','Calendário')}{nav('A-po','Playoffs')}{nav('A-hex','Hexagonal')}
         <h6>Arquivo</h6>{nav('hist','Histórico de jogos',<History size={13}/>)}</nav>{onLogout && <div className="user"><small>{user}</small><button className="ghost" onClick={onLogout}>Sair</button></div>}</aside>
     <main>
-      <header><div><small>Temporada {year}{editable ? '' : ' · somente leitura'}</small><h2>{titles[view]}</h2></div>
+      <header><button className="ghost burger" onClick={() => setOpen(true)} aria-label="Menu"><Menu size={16}/></button><div><small>Temporada {year}{editable ? '' : ' · somente leitura'}</small><h2>{titles[view]}</h2></div>
         <div className="actions">{editable && <button disabled={done || !!live} onClick={sim}><Play size={14}/> {label}</button>}
         <button className="ghost" onClick={() => { if (confirm('Reiniciar carreira? Todas as temporadas serão apagadas.')) { resetDb(); const n = newGame(); setDb({ [n.season]: n }); setYear(n.season) } }}><RotateCcw size={14}/></button></div></header>
 
@@ -129,7 +130,7 @@ export default function App() {
     timer.current = window.setTimeout(() => { saveCloud(uid, d).catch(console.error); timer.current = undefined }, 800) }
   const logout = async () => { if (timer.current && uid && last.current) { clearTimeout(timer.current); await saveCloud(uid, last.current).catch(console.error) }
     await supabase!.auth.signOut(); localStorage.removeItem('brasileirao-db'); localStorage.removeItem('brasileirao-save'); setInitial(null) }
-  if (!supabase) return <Game initialDb={initial!} />
+  if (!supabase) return <><Game initialDb={initial!} /><div className="modo-local">Modo local (sem login). Não encontrei no arquivo .env: {!envStatus.url && 'VITE_SUPABASE_URL '}{!envStatus.key && 'VITE_SUPABASE_ANON_KEY '}— crie o .env ao lado do package.json e reinicie o npm run dev.</div></>
   if (session === undefined) return <div className="login"><p>Carregando…</p></div>
   if (!session) return <Login />
   if (err) return <div className="login"><p className="msg">{err}</p><button onClick={() => setTick(t => t + 1)}>Tentar de novo</button></div>

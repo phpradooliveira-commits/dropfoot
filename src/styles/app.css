@@ -33,3 +33,8 @@ table{table-layout:fixed}col.c0{width:30px}col.cn{width:40px}td:nth-child(2){whi
 .tie{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px}.tie h6{margin:0 0 4px;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 .tr{display:grid;grid-template-columns:22px 1fr 22px 22px 26px 26px;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}.tr b{text-align:center;font-weight:500}.tr .ag{color:var(--g);font-weight:700}.tr i{color:var(--mut);font-style:normal;font-size:11px}.tr.win span{color:var(--g);font-weight:600}.mut{color:var(--mut)}
 @media(max-width:900px){.bracket{grid-template-columns:1fr}}
+.modo-local{position:fixed;bottom:0;left:0;right:0;background:#3a2a00;color:#fbbf24;padding:8px 14px;font-size:12px;z-index:9}
+
+.burger{display:none}header{gap:10px;flex-wrap:wrap}header>div:not(.actions){flex:1}.actions{flex:none}
+@media(max-width:800px){.burger{display:inline-flex}aside{display:block;position:fixed;top:0;left:0;bottom:0;width:250px;z-index:20;transform:translateX(-100%);transition:transform .2s;overflow-y:auto}aside.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15}main{padding:12px}section{overflow-x:auto}table{min-width:480px}}

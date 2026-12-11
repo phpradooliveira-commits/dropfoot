@@ -25,3 +25,12 @@ export function groupSchedule(group: string, ids: string[]): Match[] {
     t.splice(1,0,t.pop()!) }
   return out
 }
+
+/** Série A: intraconferência (rodadas 1-18, turno e returno) + interconferência (19-28). Mandos: 9/9 na intra, 5/5 na inter. */
+export function serieASchedule(g: { A: string[]; B: string[] }): Match[] {
+  const out: Match[] = []; const mk = (r: number, grp: string, h: string, a: string) => out.push({ id: `A-${r}-${h}-${a}`, round: r, group: grp, home: h, away: a })
+  for (const k of ['A', 'B'] as const) { const t = [...g[k]], n = t.length
+    for (let r = 0; r < n - 1; r++) { for (let i = 0; i < n / 2; i++) { const x = t[i], y = t[n - 1 - i], f = (r + i) % 2 === 1; mk(r + 1, 'C' + k, f ? y : x, f ? x : y); mk(r + n, 'C' + k, f ? x : y, f ? y : x) } t.splice(1, 0, t.pop()!) } }
+  for (let r = 0; r < 10; r++) for (let i = 0; i < 10; i++) { const a = g.A[i], b = g.B[(i + r) % 10]; if (r % 2 === 0) mk(19 + r, 'INT', a, b); else mk(19 + r, 'INT', b, a) }
+  return out
+}

@@ -7,3 +7,4 @@ CLUBS.push({id:'criciuma',name:'Criciúma',rank:24,provisional:true},{id:'nautic
 export const byId = (id:string)=>CLUBS.find(c=>c.id===id)!
 export const SERIE_B_2027 = ['botafogo','internacional','chapecoense','remo','goias','sport','ceara','criciuma','atletico-go','cuiaba']
 export const RELEGATED_2027 = ['botafogo','internacional','chapecoense','remo']
+export const SERIE_A_2027 = ['flamengo','palmeiras','corinthians','atletico-mg','vasco','fluminense','cruzeiro','bahia','athletico-pr','sao-paulo','gremio','santos','bragantino','fortaleza','vitoria','juventude','mirassol','coritiba','novorizontino','vila-nova']

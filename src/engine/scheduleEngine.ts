@@ -1,0 +1,27 @@
+import type { Club, Match } from '../types'
+/** Serpentina (A,B,B,A,A,B,B,A,A,B) + restrição: 2 rebaixados por grupo, com trocas mínimas. */
+export function serieBGroups(ids: string[], clubs: Club[], relegated: string[]) {
+  const sorted=[...ids].sort((x,y)=>clubs.find(c=>c.id===x)!.rank-clubs.find(c=>c.id===y)!.rank)
+  const pat='ABBAABBAAB'; const g: Record<string,string[]> = {A:[],B:[]}
+  sorted.forEach((id,i)=>g[pat[i]].push(id))
+  const rel=(k:string)=>g[k].filter(i=>relegated.includes(i))
+  while (rel('A').length!==rel('B').length) {
+    const [big,small] = rel('A').length>rel('B').length ? ['A','B'] : ['B','A']
+    const pos=(id:string)=>sorted.indexOf(id)
+    let best: [string,string]|null=null, bd=1e9
+    for (const r of rel(big)) for (const n of g[small].filter(i=>!relegated.includes(i))) { const d=Math.abs(pos(r)-pos(n)); if (d<bd) { bd=d; best=[r,n] } }
+    const [r,n]=best!; g[big]=g[big].map(i=>i===r?n:i); g[small]=g[small].map(i=>i===n?r:i)
+  }
+  return g
+}
+/** Turno único de 5 clubes: 5 rodadas, 1 folga; mandos: cada clube recebe os 2 seguintes no ciclo (2 casa/2 fora). */
+export function groupSchedule(group: string, ids: string[]): Match[] {
+  const t: (string|null)[] = [...ids, null], n=t.length, out: Match[]=[]
+  for (let r=0;r<n-1;r++) { for (let i=0;i<n/2;i++) { const a=t[i], b=t[n-1-i]; if (!a||!b) continue
+      const ia=ids.indexOf(a), ib=ids.indexOf(b); const homeA=((ib-ia+5)%5)<=2 && ((ib-ia+5)%5)!==0 ? false : true
+      // a recebe b se (ib-ia) mod 5 ∈ {1,2}
+      const aHosts=[1,2].includes((ib-ia+5)%5)
+      out.push({ id:`B-${group}-${r+1}-${a}-${b}`, round:r+1, group, home:aHosts?a:b, away:aHosts?b:a }); void homeA }
+    t.splice(1,0,t.pop()!) }
+  return out
+}

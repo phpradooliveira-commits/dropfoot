@@ -38,3 +38,4 @@ table{table-layout:fixed}col.c0{width:30px}col.cn{width:40px}td:nth-child(2){whi
 .burger{display:none}header{gap:10px;flex-wrap:wrap}header>div:not(.actions){flex:1}.actions{flex:none}
 @media(max-width:800px){.burger{display:inline-flex}aside{display:block;position:fixed;top:0;left:0;bottom:0;width:250px;z-index:20;transform:translateX(-100%);transition:transform .2s;overflow-y:auto}aside.open{transform:none}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15}main{padding:12px}section{overflow-x:auto}table{min-width:480px}}
+.fim{margin-bottom:14px;border-color:#d9b24c;line-height:1.6}

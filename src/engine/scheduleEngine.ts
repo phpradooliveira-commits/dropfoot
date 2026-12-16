@@ -34,3 +34,12 @@ export function serieASchedule(g: { A: string[]; B: string[] }): Match[] {
   for (let r = 0; r < 10; r++) for (let i = 0; i < 10; i++) { const a = g.A[i], b = g.B[(i + r) % 10]; if (r % 2 === 0) mk(19 + r, 'INT', a, b); else mk(19 + r, 'INT', b, a) }
   return out
 }
+
+/** Hexagonal: turno único, 5 rodadas (35-39). 15º-17º: 3 casa/2 fora; 18º-20º: 2 casa/3 fora. `ids` em ordem de classificação. */
+export function hexMatches(ids: string[]): Match[] {
+  const t = [...ids], out: Match[] = []
+  for (let r = 0; r < 5; r++) { for (let i = 0; i < 3; i++) { const x = t[i], y = t[5 - i], ix = ids.indexOf(x), iy = ids.indexOf(y), d = (iy - ix + 6) % 6
+      const xh = d === 1 || d === 2 || (d === 3 && ix < iy); out.push({ id: `HEX-${r}-${x}-${y}`, round: 35 + r, group: 'HEX', home: xh ? x : y, away: xh ? y : x }) }
+    t.splice(1, 0, t.pop()!) }
+  return out
+}
